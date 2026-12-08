@@ -35,6 +35,12 @@ class Moto(Base):
     def public(self):
         return {c.name: getattr(self, c.name) for c in self.__table__.columns}
 
+class Ajuste(Base):
+    """Pares clave/valor internos (p. ej. la versión del catálogo ya sembrada)."""
+    __tablename__ = "ajustes"
+    clave: Mapped[str] = mapped_column(String(40), primary_key=True)
+    valor: Mapped[str] = mapped_column(String(200), default="")
+
 class Pedido(Base):
     __tablename__ = "pedidos"
     id: Mapped[int] = mapped_column(primary_key=True)

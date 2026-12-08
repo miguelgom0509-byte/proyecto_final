@@ -28,12 +28,17 @@ let backendDisponible = null;
 function detectarBackend() {
   backendDisponible ??= (async () => {
     if (location.protocol === 'file:') return false;
-    try {
+    // Si el servidor no contesta (error de red) se reintenta una vez antes de usar el almacenamiento local,
+    // para no guardar sin querer en el navegador datos que deberían ir a la base del servidor.
+    for (let intento = 0; intento < 2; intento++) {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 2500);
-      const r = await fetch('/api/health', { signal: ctl.signal, cache: 'no-store' });
-      clearTimeout(t);
-      return r.ok && (await r.json().catch(() => null))?.ok === true;
-    } catch { return false; }
+      try {
+        const r = await fetch('/api/health', { signal: ctl.signal, cache: 'no-store' });
+        return r.ok && (await r.json().catch(() => null))?.ok === true;
+      } catch { if (!intento) await new Promise(ok => setTimeout(ok, 700)); }
+      finally { clearTimeout(t); }
+    }
+    return false;
   })();
   return backendDisponible;
 }
@@ -43,11 +48,16 @@ async function api(path, opts = {}) {
 }
 
 async function apiRemota(path, { method = 'GET', body } = {}) {
-  const r = await fetch('/api' + path, {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(session.token && { Authorization: 'Bearer ' + session.token }) },
-    body: body && JSON.stringify(body),
-  });
+  let r;
+  try {
+    r = await fetch('/api' + path, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(session.token && { Authorization: 'Bearer ' + session.token }) },
+      body: body && JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('No se pudo conectar con el servidor. Tus cambios NO se guardaron; revisa que esté encendido e inténtalo de nuevo.');
+  }
   if (r.status === 401 && !path.startsWith('/auth/login')) {
     session.clear(); location.href = '/login.html';
     throw new Error('Tu sesión expiró. Inicia sesión de nuevo');
@@ -245,6 +255,8 @@ async function cargarDB() {
   return d;
 }
 
+const mismaMoto = (a, b) => a.marca.trim().toLowerCase() === b.marca.trim().toLowerCase() && a.modelo.trim().toLowerCase() === b.modelo.trim().toLowerCase();
+
 function validarMoto(d) {
   const marca = String(d?.marca ?? '').trim(), modelo = String(d?.modelo ?? '').trim(), tipo = String(d?.tipo ?? '').trim();
   const anio = Number(d?.anio), cc = Number(d?.cc), precio = Number(d?.precio), stock = Number(d?.stock ?? 0);
@@ -340,7 +352,9 @@ async function apiLocalCore(path, { method = 'GET', body } = {}) {
     }
     if (!b && method === 'POST') {
       exigir('admin');
-      const m = { id: ++db.seq.motos, imagen: '', ...validarMoto(body), activo: true };
+      const datos = validarMoto(body);
+      if (db.motos.some(x => mismaMoto(x, datos))) throw new Error('Ya existe una moto con esa marca y modelo');
+      const m = { id: ++db.seq.motos, imagen: '', ...datos, activo: true };
       db.motos.push(m); guardar(); return { ...m };
     }
     if (b) {
@@ -357,7 +371,11 @@ async function apiLocalCore(path, { method = 'GET', body } = {}) {
         exigir('admin');
         const m = db.motos.find(x => x.id === +b);
         if (!m) throw new Error('Moto no encontrada');
-        if (method === 'PUT') { Object.assign(m, validarMoto(body)); guardar(); return { ...m }; }
+        if (method === 'PUT') {
+          const datos = validarMoto(body);
+          if (db.motos.some(x => x.id !== m.id && mismaMoto(x, datos))) throw new Error('Ya existe una moto con esa marca y modelo');
+          Object.assign(m, datos); guardar(); return { ...m };
+        }
         if (method === 'DELETE') { m.activo = false; guardar(); return null; }
       }
     }

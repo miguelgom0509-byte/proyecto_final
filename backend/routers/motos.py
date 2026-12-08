@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -17,6 +17,15 @@ def _get(db: Session, moto_id: int) -> Moto:
     return moto
 
 
+def _sin_duplicado(db: Session, data: MotoIn, moto_id: int | None = None) -> None:
+    q = select(Moto.id).where(func.lower(Moto.marca) == data.marca.strip().lower(),
+                              func.lower(Moto.modelo) == data.modelo.strip().lower())
+    if moto_id is not None:
+        q = q.where(Moto.id != moto_id)
+    if db.scalar(q.limit(1)) is not None:
+        raise HTTPException(409, "Ya existe una moto con esa marca y modelo")
+
+
 @router.get("")
 def listar(todas: bool = False, user: Usuario | None = Depends(optional_user), db: Session = Depends(get_db)):
     q = select(Moto).order_by(Moto.marca, Moto.modelo)
@@ -28,6 +37,7 @@ def listar(todas: bool = False, user: Usuario | None = Depends(optional_user), d
 
 @router.post("", status_code=201, dependencies=[Depends(require("admin"))])
 def crear(data: MotoIn, db: Session = Depends(get_db)):
+    _sin_duplicado(db, data)
     moto = Moto(**data.model_dump())
     db.add(moto)
     db.commit()
@@ -37,6 +47,7 @@ def crear(data: MotoIn, db: Session = Depends(get_db)):
 @router.put("/{moto_id}", dependencies=[Depends(require("admin"))])
 def actualizar(moto_id: int, data: MotoIn, db: Session = Depends(get_db)):
     moto = _get(db, moto_id)
+    _sin_duplicado(db, data, moto_id)
     for k, v in data.model_dump().items():
         setattr(moto, k, v)
     db.commit()

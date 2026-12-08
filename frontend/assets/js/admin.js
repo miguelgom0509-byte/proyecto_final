@@ -312,6 +312,11 @@ function modalUsuario(u, guardado) {
     try {
       if (nuevo) await api('/admin/usuarios', { method: 'POST', body: d });
       else await api('/admin/usuarios/' + u.id, { method: 'PUT', body: d });
+      if (yo && session.user) { // editó su propia cuenta: la sesión guardada y el menú lateral deben reflejarlo
+        session.set(session.token, { ...session.user, nombre: d.nombre, email: d.email });
+        const nom = document.querySelector('.user-name'), av = document.querySelector('.sidebar .avatar');
+        if (nom) nom.textContent = d.nombre; if (av) av.textContent = iniciales(d.nombre);
+      }
       modal.cerrar(); toast(nuevo ? 'Usuario creado' : 'Cambios guardados'); guardado();
     } catch (e) { err.textContent = e.message || 'No se pudo guardar.'; ok.disabled = false; ok.textContent = txt; }
   };
