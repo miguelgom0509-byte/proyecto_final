@@ -14,6 +14,7 @@ export default {
         primaryHover: '#2563EB',
         textPrimary: '#F1F5F9',
         textSecondary: '#94A3B8',
+        textMuted: '#64748B',
         borderSubtle: 'rgba(255, 255, 255, 0.06)',
         borderStrong: 'rgba(255, 255, 255, 0.12)',
         accentGreen: '#10B981',
@@ -21,8 +22,17 @@ export default {
         accentRed: '#EF4444',
       },
       fontFamily: {
-        sans: ['Montserrat', 'sans-serif'],
-      }
+        sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(8px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fadeIn 0.35s ease-out both',
+      },
     },
   },
   plugins: [],

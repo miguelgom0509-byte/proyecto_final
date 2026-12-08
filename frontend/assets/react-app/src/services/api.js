@@ -53,6 +53,7 @@ const motosMock = [
 // En Firebase Hosting no existe backend: la petición devuelve HTML (por el rewrite a
 // index.html) o falla, y entonces se usa el modo demo con datos locales.
 const API_BASE = import.meta.env.DEV ? 'http://localhost:8000/api' : '/api';
+const TIMEOUT_MS = 8000;
 
 const USUARIOS_DEMO = [
   { id: 1, nombre: 'Administrador', email: 'admin@motoaltiplano.pe', password: 'Admin12345', rol: 'admin', activo: true },
@@ -60,33 +61,75 @@ const USUARIOS_DEMO = [
   { id: 3, nombre: 'Lucía Mamani', email: 'cliente@motoaltiplano.pe', password: 'Cliente12345', rol: 'cliente', activo: true },
 ];
 
-function demo(endpoint, body) {
-  if (endpoint === '/motos') return motosMock.map(m => ({ activo: true, ...m }));
-  if (endpoint === '/auth/login') {
+// AuthContext registra aquí su logout para cerrar la sesión cuando el token expira (401).
+let alExpirarSesion = null;
+export function registrarAlExpirarSesion(fn) {
+  alExpirarSesion = fn;
+}
+
+function demo(endpoint, { method = 'GET', body } = {}) {
+  if (method === 'GET' && endpoint === '/motos') {
+    return motosMock.map(m => ({ activo: true, ...m }));
+  }
+
+  if (method === 'POST' && endpoint === '/auth/login') {
     const email = String(body?.email || '').trim().toLowerCase();
     const u = USUARIOS_DEMO.find(x => x.email === email && x.password === body?.password);
     if (!u) throw new Error('Correo o contraseña incorrectos');
+    // eslint-disable-next-line no-unused-vars
     const { password, ...usuario } = u;
     return { token: 'local-' + u.id, usuario };
   }
+
+  if (method === 'POST' && endpoint === '/pedidos') {
+    const moto = motosMock.find(m => m.id === body?.moto_id);
+    if (!moto) throw new Error('Moto no disponible');
+    if (moto.stock < 1) throw new Error('Esta moto no tiene stock por ahora');
+    return {
+      id: Date.now(),
+      estado: 'pendiente',
+      nota: body?.nota || '',
+      moto: `${moto.marca} ${moto.modelo}`,
+      moto_id: moto.id,
+      demo: true,
+    };
+  }
+
   throw new Error('Esta función requiere el servidor (backend)');
 }
 
-async function request(endpoint, { method = 'GET', body, token } = {}) {
+async function request(endpoint, opciones = {}) {
+  const { method = 'GET', body, token } = opciones;
   const headers = { 'Content-Type': 'application/json' };
   if (token && !token.startsWith('local-')) headers.Authorization = `Bearer ${token}`;
 
+  // Si el servidor no responde en TIMEOUT_MS se pasa al modo demo en vez de quedar cargando.
+  const controlador = new AbortController();
+  const temporizador = setTimeout(() => controlador.abort(), TIMEOUT_MS);
+
   let res;
   try {
-    res = await fetch(`${API_BASE}${endpoint}`, { method, headers, body: body && JSON.stringify(body) });
+    res = await fetch(`${API_BASE}${endpoint}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controlador.signal,
+    });
   } catch {
-    return demo(endpoint, body);                 // sin servidor
+    return demo(endpoint, opciones);               // sin servidor
+  } finally {
+    clearTimeout(temporizador);
   }
-  if (!(res.headers.get('content-type') || '').includes('json')) {
-    return demo(endpoint, body);                 // hosting estático: respondió HTML
-  }
-  const data = await res.json().catch(() => null);
+
+  const tipo = res.headers.get('content-type') || '';
+  if (tipo.includes('text/html')) return demo(endpoint, opciones); // hosting estático: respondió HTML
+  if (res.status === 204) return null;
+
+  const data = tipo.includes('json') ? await res.json().catch(() => null) : null;
+
   if (!res.ok) {
+    // Token vencido o inválido: se cierra la sesión (el login devuelve 401 por credenciales, no cuenta).
+    if (res.status === 401 && token && endpoint !== '/auth/login') alExpirarSesion?.();
     const d = data?.detail;
     throw new Error(typeof d === 'string' ? d : d?.[0]?.msg || 'Error en la petición');
   }
