@@ -1,5 +1,5 @@
 const FAV_KEY = 'ma_favs';
-const IMG_FALLBACK = '/recursos/image/motos/proximamente.svg';
+const IMG_FALLBACK = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 260%22 role=%22img%22 aria-label=%22Foto pr%C3%B3ximamente%22%3E %3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%230f1730%22/%3E%3Cstop offset=%221%22 stop-color=%22%23070b18%22/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width=%22400%22 height=%22260%22 fill=%22url(%23g)%22/%3E %3Cg fill=%22none%22 stroke=%22%233b6ff5%22 stroke-width=%226%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.75%22%3E %3Ccircle cx=%22115%22 cy=%22165%22 r=%2238%22/%3E%3Ccircle cx=%22285%22 cy=%22165%22 r=%2238%22/%3E %3Cpath d=%22M115 165 L170 110 H235 L285 165 M170 110 L150 85 H125 M235 110 L255 92 H285 M170 110 L200 165 H285%22/%3E %3C/g%3E %3Ctext x=%22200%22 y=%22232%22 text-anchor=%22middle%22 font-family=%22Arial, sans-serif%22 font-size=%2218%22 font-weight=%22700%22 letter-spacing=%223%22 fill=%22%238fa3d6%22%3EFOTO PR%C3%93XIMAMENTE%3C/text%3E %3C/svg%3E";
 
 const favs = {
   get() { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; } },
@@ -20,7 +20,7 @@ const stockInfo = m =>
 const estadoTag = e => `<span class="tag ${esc(e)}">${ESTADOS[e] || esc(e)}</span>`;
 
 // ---- Datos comerciales (misma fórmula del simulador de la landing)
-const WA = 'https://wa.me/51922681908';
+const WA = 'https://wa.me/51960824685';
 const TIPO_CAMBIO = 3.75, TEA = 0.15;
 const enSoles = m => m.moneda === 'USD' ? m.precio * TIPO_CAMBIO : m.precio;
 // Cuota referencial: 20 % de inicial, 36 meses, TEA 15 %
@@ -268,7 +268,7 @@ const SECCIONES = [
     const estrella = recortadas.find(m => /RS200/i.test(m.modelo)) || [...recortadas].sort((a, b) => enSoles(b) - enSoles(a))[0] || null;
     const fotoTipo = {};
     const PREF = { Utilitaria: 'ct-125', Urbana: 'discover-125-st', Naked: 'pulsar-n160-fi', Deportiva: 'pulsar-rs200', Touring: 'dominar-400-2' };
-    motos.forEach(m => { if (m.imagen && !fotoTipo[m.tipo]) fotoTipo[m.tipo] = m.imagen; });
+    motos.forEach(m => { if (m.imagen && !/proximamente/.test(m.imagen) && !fotoTipo[m.tipo]) fotoTipo[m.tipo] = m.imagen; });
     motos.forEach(m => { if (PREF[m.tipo] && (m.imagen || '').includes(PREF[m.tipo])) fotoTipo[m.tipo] = m.imagen; });
     const tiposSolo = tipos.slice(1);
     const cinta = [...motos].sort((a, b) => enSoles(a) - enSoles(b)).map(m => `<span class="tk-item"><b>${esc(m.modelo)}</b> ${esc(money(m.precio, m.moneda))}</span>`).join('<i class="tk-sep" aria-hidden="true"></i>');
@@ -308,7 +308,7 @@ const SECCIONES = [
         <div class="sh-head"><h2>¿Qué tipo de moto buscas?</h2><p>Toca un tipo para filtrar el catálogo.</p></div>
         <div class="sh-tipos" id="tabs">
           ${tiposSolo.map(t => `<button type="button" class="sh-tipo ${t === tipo ? 'active' : ''}" data-tipo="${esc(t)}" aria-pressed="${t === tipo}">
-            <img src="${esc(fotoTipo[t] || IMG_FALLBACK)}" alt="" loading="lazy"><b>${esc(t)}</b><span>${motos.filter(m => m.tipo === t).length} modelos</span></button>`).join('')}
+            <img src="${esc(fotoTipo[t] || IMG_FALLBACK)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${IMG_FALLBACK}';"><b>${esc(t)}</b><span>${motos.filter(m => m.tipo === t).length} modelos</span></button>`).join('')}
         </div>
       </section>
 
@@ -513,7 +513,7 @@ function mountShop(sections) {
       <div class="shop-foot-in">
         <div><img src="/recursos/image/logo.jpeg" alt="Henvi del Sur"><p>Motos nuevas con financiamiento y atención personalizada.</p></div>
         <div><b>Tienda</b><a href="#catalogo">Modelos</a><a href="#favoritos">Favoritos</a><a href="#pedidos">Mis pedidos</a></div>
-        <div><b>Contacto</b><a href="${WA}" target="_blank" rel="noopener">WhatsApp 922 681 908</a><a href="/">Volver al inicio</a></div>
+        <div><b>Contacto</b><a href="${WA}" target="_blank" rel="noopener">WhatsApp 960 824 685</a><a href="/">Volver al inicio</a></div>
       </div>
       <p class="shop-copy">© ${new Date().getFullYear()} Henvi del Sur EIRL</p>
     </footer>

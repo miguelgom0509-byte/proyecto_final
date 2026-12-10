@@ -90,7 +90,7 @@ const sha256 = async s => {
 };
 
 // Versión del catálogo: al subirla, los navegadores con datos antiguos reciben el catálogo nuevo.
-const CATALOGO_V = 6;
+const CATALOGO_V = 8;
 
 async function semilla() {
   const usr = async (id, nombre, email, pwd, rol) => ({ id, nombre, email, password_hash: await sha256(pwd), rol, activo: true });
@@ -141,30 +141,30 @@ async function semilla() {
       moto(31, 'Polux', 'Ken 200P', 2026, 'Pistera', 200, 5100, 'PEN', 5, 'ken-200p.webp'),
       moto(32, 'Polux', 'Iron 250P 2024', 2026, 'Pistera', 250, 6700, 'PEN', 5),
       moto(33, 'Polux', 'Spirit 200P', 2026, 'Pistera', 200, 5200, 'PEN', 5, 'spirit-200p.webp'),
-      moto(34, 'Polux', 'Z400P', 2026, 'Pistera', 400, 9000, 'PEN', 5),
+      moto(34, 'Polux', 'Z400P', 2026, 'Pistera', 400, 9000, 'PEN', 5, 'z400p.webp'),
       moto(35, 'Polux', 'Vio 150P', 2026, 'Urbana', 150, 3150, 'PEN', 5),
       moto(36, 'Polux', 'Jumax 150P', 2026, 'Urbana', 150, 3200, 'PEN', 5),
       moto(37, 'Polux', 'Diva 125P', 2026, 'Urbana', 125, 2500, 'PEN', 5),
-      moto(38, 'Polux', 'Jawar 200P', 2026, 'Urbana', 200, 4100, 'PEN', 5),
+      moto(38, 'Polux', 'Jawar 200P', 2026, 'Urbana', 200, 4100, 'PEN', 5, 'jawar-200p.webp'),
       moto(39, 'Polux', 'Yango 150 P', 2026, 'Urbana', 150, 2900, 'PEN', 5),
-      moto(40, 'Polux', 'Nero 150P', 2026, 'Urbana', 150, 2900, 'PEN', 5),
-      moto(41, 'Polux', 'Bizon 200P', 2026, 'Todo terreno', 200, 3750, 'PEN', 5),
-      moto(42, 'Polux', 'Terran 200P', 2026, 'Todo terreno', 200, 3200, 'PEN', 5),
+      moto(40, 'Polux', 'Nero 150P', 2026, 'Urbana', 150, 2900, 'PEN', 5, 'nero-150p.webp'),
+      moto(41, 'Polux', 'Bizon 200P', 2026, 'Todo terreno', 200, 3750, 'PEN', 5, 'bizon-200p.webp'),
+      moto(42, 'Polux', 'Terran 200P', 2026, 'Todo terreno', 200, 3200, 'PEN', 5, 'terran-200p.webp'),
       moto(43, 'Polux', 'BZX 200P', 2026, 'Todo terreno', 200, 3900, 'PEN', 5),
-      moto(44, 'Polux', 'GTS 250P', 2026, 'Todo terreno', 250, 6100, 'PEN', 5),
-      moto(45, 'Polux', 'GTS 300Pi', 2026, 'Todo terreno', 300, 8800, 'PEN', 5),
-      moto(46, 'Polux', 'Ranger 200 P', 2026, 'Todo terreno', 200, 3900, 'PEN', 5),
+      moto(44, 'Polux', 'GTS 250P', 2026, 'Todo terreno', 250, 6100, 'PEN', 5, 'gts-250p.webp'),
+      moto(45, 'Polux', 'GTS 300Pi', 2026, 'Todo terreno', 300, 8800, 'PEN', 5, 'gts-300pi.webp'),
+      moto(46, 'Polux', 'Ranger 200 P', 2026, 'Todo terreno', 200, 3900, 'PEN', 5, 'ranger-200p.webp'),
       moto(47, 'Polux', 'Ranger 250 P', 2026, 'Todo terreno', 250, 4100, 'PEN', 5),
-      moto(48, 'Polux', 'Xram 200P', 2026, 'Todo terreno', 200, 3300, 'PEN', 5),
+      moto(48, 'Polux', 'Xram 200P', 2026, 'Todo terreno', 200, 3300, 'PEN', 5, 'xram-200p.webp'),
       moto(49, 'Polux', 'Max 200P', 2026, 'Todo terreno', 200, 3900, 'PEN', 5),
-      moto(50, 'Polux', 'SR 250P', 2026, 'Todo terreno', 250, 6600, 'PEN', 5),
+      moto(50, 'Polux', 'SR 250P', 2026, 'Todo terreno', 250, 6600, 'PEN', 5, 'sr-250p.webp'),
       moto(51, 'Polux', 'Gol 150P', 2026, 'Todo terreno', 150, 2900, 'PEN', 5),
       moto(52, 'Polux', 'Way 125P', 2026, 'Todo terreno', 125, 3000, 'PEN', 5),
       moto(53, 'Polux', 'Prisma 150P', 2026, 'Todo terreno', 150, 3600, 'PEN', 5),
-      moto(54, 'Polux', 'Zeta 400P', 2026, 'Todo terreno', 400, 9050, 'PEN', 5),
-      moto(55, 'Polux', 'ZF 200P', 2026, 'Todo terreno', 200, 5600, 'PEN', 5),
-      moto(56, 'Rezzio', 'RZ200 Velox', 2026, 'Todo terreno', 200, 4450, 'PEN', 5),
-      moto(57, 'Rezzio', 'RZ250-FMX', 2026, 'Todo terreno', 250, 4400, 'PEN', 5),
+      moto(54, 'Polux', 'Zeta 400P', 2026, 'Todo terreno', 400, 9050, 'PEN', 5, 'zeta-400p.webp'),
+      moto(55, 'Polux', 'ZF 200P', 2026, 'Todo terreno', 200, 5600, 'PEN', 5, 'zf-200p.webp'),
+      moto(56, 'Rezzio', 'RZ200 Velox', 2026, 'Todo terreno', 200, 4450, 'PEN', 5, 'rz200-velox.webp'),
+      moto(57, 'Rezzio', 'RZ250-FMX', 2026, 'Todo terreno', 250, 4400, 'PEN', 5, 'rz250-fmx.webp'),
     ],
     pedidos: [],
   };
@@ -219,6 +219,7 @@ async function cargarDBFirestore(fs) {
   Object.defineProperty(db, '_fs', { value: fs });
   cacheFs = { t: Date.now(), db };
   if (!db._snap.motos.size) guardarDB(db);
+  else await completarFotos(db);
   return db;
 }
 function guardarFirestore(d) {
@@ -233,6 +234,21 @@ function guardarFirestore(d) {
     escrituras.push(lote.commit());
   }
   if (cacheFs) cacheFs.t = Date.now();
+}
+
+// Firestore conserva las motos ya guardadas: si alguna quedó sin foto (o con el placeholder), se completa con la del catálogo actual.
+async function completarFotos(db) {
+  try {
+    const sem = await semilla();
+    const sinFoto = x => !x.imagen || /proximamente/.test(x.imagen);
+    let cambio = false;
+    db.motos.forEach(m => {
+      if (!sinFoto(m)) return;
+      const s = sem.motos.find(x => mismaMoto(x, m));
+      if (s && !sinFoto(s)) { m.imagen = s.imagen; cambio = true; }
+    });
+    if (cambio) guardarDB(db);
+  } catch (e) { console.warn('No se pudieron completar las fotos del catálogo:', e); }
 }
 
 async function cargarDB() {
