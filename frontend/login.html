@@ -107,7 +107,6 @@
     <!-- Firebase Auth: estas rutas las sirve Firebase Hosting con la configuración de tu proyecto -->
     <script defer src="/__/firebase/10.14.1/firebase-app-compat.js"></script>
     <script defer src="/__/firebase/10.14.1/firebase-auth-compat.js"></script>
-    <script defer src="/__/firebase/init.js"></script>
     <script src="/assets/js/core.js?v=20261120"></script>
     <script>
         let reg = false;
@@ -185,6 +184,11 @@
                 const botones = document.querySelectorAll('.btn-social');
                 botones.forEach(x => x.disabled = true);
                 try {
+                    // El inicio de sesión usa el mismo dominio del sitio (no firebaseapp.com): así el móvil no pierde el "estado inicial".
+                    if (!firebase.apps.length) {
+                        const cfg = await (await fetch('/__/firebase/init.json', { cache: 'no-store' })).json();
+                        firebase.initializeApp({ ...cfg, authDomain: location.host });
+                    }
                     const proveedor = b.dataset.prov === 'google'
                         ? new firebase.auth.GoogleAuthProvider()
                         : new firebase.auth.FacebookAuthProvider();

@@ -194,7 +194,7 @@ function detectarFirestore() {
       if (!cfg?.projectId) return null;
       if (!window.firebase?.initializeApp) await cargarScript('/__/firebase/10.14.1/firebase-app-compat.js');
       if (!firebase.firestore) await cargarScript('/__/firebase/10.14.1/firebase-firestore-compat.js');
-      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
+      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp({ ...cfg, authDomain: location.host });
       const fs = firebase.firestore(app);
       await fs.collection('meta').doc('config').get(); // prueba de permisos
       return fs;
