@@ -237,7 +237,7 @@ const WA_NEGOCIO = '51960824685';
 const SEGURO = true;
 
 const tiempoRel = iso => {
-  const t = new Date(iso).getTime(); if (!t) return '';
+  const t = msFecha(iso); if (!t) return '';
   const s = Math.max(0, (Date.now() - t) / 1000);
   if (s < 60) return 'hace un momento';
   if (s < 3600) return `hace ${Math.floor(s / 60)} min`;

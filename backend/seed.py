@@ -39,7 +39,7 @@ MOTOS = [
     dict(marca="Bajaj", modelo="Pulsar N160 FI", anio=2026, tipo="Naked", cc=160, precio=10815, moneda="PEN", stock=5,
          bono=500, precio_tarjeta=9900, precio_nota="S/ 9,750 solo en color rojo", imagen="/recursos/image/motos/pulsar-n160-fi.webp"),
     dict(marca="Bajaj", modelo="Pulsar NS160 ABS UG2", anio=2026, tipo="Naked", cc=160, precio=12024, moneda="PEN", stock=5,
-         bono=850, precio_tarjeta=10800, precio_nota="", imagen="/recursos/image/motos/pulsar-ns160-abs-ug2.webp"),
+         bono=850, precio_tarjeta=10800, precio_nota="", imagen=SIN_FOTO),
     dict(marca="Bajaj", modelo="Pulsar 180 Neon", anio=2026, tipo="Urbana", cc=180, precio=9806, moneda="PEN", stock=5,
          bono=900, precio_tarjeta=8500, precio_nota="", imagen="/recursos/image/motos/pulsar-180-neon.webp"),
     dict(marca="Bajaj", modelo="Pulsar NS200 ABS UG2", anio=2026, tipo="Naked", cc=200, precio=14266, moneda="PEN", stock=5,
@@ -140,7 +140,7 @@ MOTOS = [
 # Sube este número SOLO cuando cambies la lista MOTOS (precios nuevos, modelos nuevos).
 # La sincronización corre una vez por versión; en los demás arranques no se toca ningún dato,
 # así lo que el administrador edita (precios, nombres, bono, tarjeta, fotos) se conserva.
-CATALOGO_V = 9
+CATALOGO_V = 10
 
 
 def _clave(marca: str, modelo: str) -> tuple[str, str]:
@@ -156,6 +156,8 @@ def _sincronizar_catalogo(db) -> None:
         if ex is None:
             db.add(Moto(**m))
             continue
+        if (ex.imagen or "").endswith("pulsar-ns160-abs-ug2.webp"):
+            ex.imagen = SIN_FOTO  # ese archivo nunca existió: la foto salía rota
         if (ex.imagen or "").endswith("proximamente.svg") and m["imagen"] != SIN_FOTO:
             ex.imagen = m["imagen"]
         if ex.precio_tarjeta is None and m.get("precio_tarjeta"):

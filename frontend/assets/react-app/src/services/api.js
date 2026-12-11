@@ -100,6 +100,9 @@ function demo(endpoint, { method = 'GET', body } = {}) {
 
 async function request(endpoint, opciones = {}) {
   const { method = 'GET', body, token } = opciones;
+  // El modo demo solo es válido sin sesión o con la sesión demo. Con un token real, si el servidor falla
+  // hay que avisar: antes se simulaba un pedido "enviado" que en realidad nunca llegaba al servidor.
+  const permiteDemo = !token || token.startsWith('local-');
   const headers = { 'Content-Type': 'application/json' };
   if (token && !token.startsWith('local-')) headers.Authorization = `Bearer ${token}`;
 
@@ -116,13 +119,17 @@ async function request(endpoint, opciones = {}) {
       signal: controlador.signal,
     });
   } catch {
-    return demo(endpoint, opciones);               // sin servidor
+    if (permiteDemo) return demo(endpoint, opciones);   // sin servidor
+    throw new Error('No se pudo conectar con el servidor. Tus cambios NO se guardaron; inténtalo de nuevo.');
   } finally {
     clearTimeout(temporizador);
   }
 
   const tipo = res.headers.get('content-type') || '';
-  if (tipo.includes('text/html')) return demo(endpoint, opciones); // hosting estático: respondió HTML
+  if (tipo.includes('text/html')) {                  // hosting estático: respondió HTML
+    if (permiteDemo) return demo(endpoint, opciones);
+    throw new Error('El servidor no respondió como se esperaba. Inténtalo de nuevo.');
+  }
   if (res.status === 204) return null;
 
   const data = tipo.includes('json') ? await res.json().catch(() => null) : null;

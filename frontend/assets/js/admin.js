@@ -418,7 +418,7 @@ async function renderReportes(v) {
   const pintar = () => {
     $('#rp-chips').innerHTML = periodos.map(([d, l]) => `<button type="button" class="chip" data-d="${d}" aria-pressed="${rep.dias === d}">${l}</button>`).join('');
     const desde = rep.dias ? Date.now() - rep.dias * DIA : 0;
-    const ps = pedidos.filter(p => new Date(p.creado).getTime() >= desde);
+    const ps = pedidos.filter(p => msFecha(p.creado) >= desde);
     const ent = ps.filter(p => p.estado === 'entregado');
     const ingresos = ent.reduce((s, p) => s + (porId[p.moto_id] ? enSoles(porId[p.moto_id]) : 0), 0);
     const tasa = ps.length ? Math.round(ent.length / ps.length * 100) : 0;
@@ -458,7 +458,9 @@ async function renderReportes(v) {
 
     // Gráfico: pedidos por día (7 y 30 días) o por semana (90 días y todo)
     const semana = rep.dias === 0 || rep.dias > 30;
-    const clave = d => { const x = new Date(d); if (semana) { x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); } return x.toISOString().slice(0, 10); };
+    // Fecha LOCAL (antes se usaba toISOString/UTC y los pedidos de la noche caían en el día o la semana siguiente)
+    const p2 = n => String(n).padStart(2, '0');
+    const clave = d => { const x = aFecha(d); if (semana) { x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); } return `${x.getFullYear()}-${p2(x.getMonth() + 1)}-${p2(x.getDate())}`; };
     const buckets = new Map();
     if (rep.dias) { const paso = semana ? 7 : 1; for (let t = desde; t <= Date.now() + DIA; t += paso * DIA) buckets.set(clave(t), 0); }
     ps.forEach(p => { const k = clave(p.creado); buckets.set(k, (buckets.get(k) || 0) + 1); });

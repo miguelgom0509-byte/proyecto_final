@@ -76,6 +76,7 @@ function tarjeta(m) {
 
         <div class="moto-pricebox">
           <span class="moto-price">${money(m.precio, m.moneda)}</span>
+          ${bloqueTarjeta(m)}
         </div>
         ${m.stock > 0 && m.stock <= 3 ? `<p class="moto-urgencia">🔥 ¡Solo quedan ${m.stock} unidad${m.stock === 1 ? '' : 'es'}!</p>` : ''}
 
@@ -177,6 +178,7 @@ async function renderFicha(id) {
               <span class="fx-price-label">Precio lista</span>
               <b class="fx-price-val">${money(m.precio, m.moneda)}</b>
             </div>
+            ${bloqueTarjeta(m)}
 
             <div class="fx-cta">
               <button class="btn btn-primary" type="button" data-sol="${m.id}" ${agotada ? 'disabled' : ''}>${agotada ? 'Agotada' : 'Solicitar esta moto'}</button>
@@ -470,9 +472,7 @@ const SECCIONES = [
   } },
 ];
 
-mountShop(SECCIONES);
-
-if (fichaId()) renderFicha(fichaId());
+mountShop(SECCIONES);  // mountShop → go() ya dibuja la ficha si la URL trae #ficha/ID (antes se pedía y dibujaba dos veces)
 // ---------------------------------------------------------------- Estructura de la tienda (página de ventas)
 let pendienteScroll = null;
 function irA(id) {

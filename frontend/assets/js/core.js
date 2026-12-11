@@ -1,14 +1,21 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (v, c = 'PEN') => (c === 'PEN' ? 'S/ ' : 'US$ ') + Math.round(Number(v) || 0).toLocaleString('es-PE');
+// Las fechas del servidor llegan en UTC; si no traen zona horaria se les agrega "Z" para que el navegador
+// las convierta a la hora local (sin esto "hace un momento", los reportes y el gráfico quedaban desfasados 5 h).
+const aFecha = d => {
+    if (d instanceof Date || typeof d === 'number') return new Date(d);
+    let s = String(d ?? '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += 'T00:00:00';
+    if (s && !/(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(s)) s += 'Z';
+    return new Date(s);
+};
+const msFecha = d => { const t = aFecha(d).getTime(); return Number.isFinite(t) ? t : 0; };
 const fecha = d => {
     if (!d) return '—';
-    try {
-        const str = d.endsWith('Z') || d.includes('+') ? d : d + 'Z';
-        const f = new Date(str);
-        if (isNaN(f)) return 'Fecha inválida';
-        return f.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
-    } catch (e) { return 'Fecha inválida'; }
+    const f = aFecha(d);
+    if (isNaN(f)) return 'Fecha inválida';
+    return f.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 const ESTADOS = { pendiente: 'Pendiente', en_proceso: 'En proceso', entregado: 'Entregado', cancelado: 'Cancelado' };
@@ -117,7 +124,7 @@ async function semilla() {
       moto(7, 'Bajaj', 'Pulsar 150 Neon', 2026, 'Urbana', 150, 8032, 'PEN', 5, 'pulsar-150-neon.webp', null, 7600),
       moto(8, 'Bajaj', 'Pulsar 150R', 2026, 'Urbana', 150, 8933, 'PEN', 5, 'pulsar-150r.jpg', 300, 8300),
       moto(9, 'Bajaj', 'Pulsar N160 FI', 2026, 'Naked', 160, 10815, 'PEN', 5, 'pulsar-n160-fi.webp', 500, 9900, 'S/ 9,750 solo en color rojo'),
-      moto(10, 'Bajaj', 'Pulsar NS160 ABS UG2', 2026, 'Naked', 160, 12024, 'PEN', 5, 'pulsar-ns160-abs-ug2.webp', 850, 10800),
+      moto(10, 'Bajaj', 'Pulsar NS160 ABS UG2', 2026, 'Naked', 160, 12024, 'PEN', 5, 'proximamente.svg', 850, 10800),
       moto(11, 'Bajaj', 'Pulsar 180 Neon', 2026, 'Urbana', 180, 9806, 'PEN', 5, 'pulsar-180-neon.webp', 900, 8500),
       moto(12, 'Bajaj', 'Pulsar NS200 ABS UG2', 2026, 'Naked', 200, 14266, 'PEN', 5, 'pulsar-ns200-abs-ug2.webp', 900, 13000),
       moto(13, 'Bajaj', 'Pulsar RS200', 2026, 'Deportiva', 200, 17646, 'PEN', 5, 'pulsar-rs200.webp', null, 17200),
@@ -241,7 +248,7 @@ async function completarFotos(db) {
   try {
     const sem = await semilla();
     const sinFoto = x => !x.imagen || /proximamente/.test(x.imagen);
-    let cambio = false;
+    let cambio = repararFotosRotas(db.motos);
     db.motos.forEach(m => {
       if (!sinFoto(m)) return;
       const s = sem.motos.find(x => mismaMoto(x, m));
@@ -268,9 +275,16 @@ async function cargarDB() {
     d.pedidos = []; d.catalogo_v = CATALOGO_V;
     guardarDB(d);
   }
+  if (repararFotosRotas(d.motos)) guardarDB(d);
   return d;
 }
 
+// Bases creadas antes de la corrección: ese archivo de foto nunca existió.
+function repararFotosRotas(motos) {
+  let cambio = false;
+  motos.forEach(m => { if (/pulsar-ns160-abs-ug2\.webp$/.test(m.imagen || '')) { m.imagen = '/recursos/image/motos/proximamente.svg'; cambio = true; } });
+  return cambio;
+}
 const mismaMoto = (a, b) => a.marca.trim().toLowerCase() === b.marca.trim().toLowerCase() && a.modelo.trim().toLowerCase() === b.modelo.trim().toLowerCase();
 
 function validarMoto(d) {
@@ -403,6 +417,8 @@ async function apiLocalCore(path, { method = 'GET', body } = {}) {
       const m = db.motos.find(x => x.id === +body?.moto_id);
       if (!m || !m.activo) throw new Error('Moto no disponible');
       if (m.stock < 1) throw new Error('Esta moto no tiene stock por ahora');
+      if (db.pedidos.some(r => r.cliente_id === yo.id && r.moto_id === m.id && (r.estado === 'pendiente' || r.estado === 'en_proceso')))
+        throw new Error('Ya tienes una solicitud en curso para esta moto');
       const x = { id: ++db.seq.pedidos, cliente_id: yo.id, moto_id: m.id, estado: 'pendiente',
                   nota: String(body.nota || '').trim().slice(0, 300), creado: new Date().toISOString() };
       db.pedidos.push(x); guardar(); return pedidoPub(x);

@@ -48,7 +48,7 @@ async function wkResumen(v) {
   const cola = pedidos.filter(p => p.estado === 'pendiente' || p.estado === 'en_proceso').sort((a, b) => a.id - b.id);
   const pend = pedidos.filter(p => p.estado === 'pendiente').length, proc = pedidos.filter(p => p.estado === 'en_proceso').length;
   const hoy = new Date().toDateString();
-  const entHoy = pedidos.filter(p => p.estado === 'entregado' && new Date(p.creado).toDateString() === hoy).length;
+  const entHoy = pedidos.filter(p => p.estado === 'entregado' && aFecha(p.creado).toDateString() === hoy).length;
   const bajo = motos.filter(m => m.activo && m.stock <= 3).sort((a, b) => a.stock - b.stock);
   const nombre = (session.user && session.user.nombre || '').split(' ')[0] || 'equipo';
   const h = new Date().getHours(), saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
